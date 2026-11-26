@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff4d1f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BODY·LOG">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>BODY·LOG 맨몸운동</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 주머니 속 코치 — 짧고 단단하게, 격려는 담백하게
+   IDEA: 체육관 칠판 + 스톱워치
+   PICTURE: 운동 화면의 큰 카운트다운 링, 오늘의 세션 카드
+   COLOUR and TYPE: 흰 바탕/그래파이트, 시그널 오렌지 하나; Black Han Sans 숫자 + Noto Sans KR 본문
+   LAYOUT: 폰 앱 한 열, 하단 탭, 최대 560px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1012);--ink:light-dark(#15171a,#f1f1ee);--mute:light-dark(#5e636a,#9ba1a8);--line:light-dark(#e3e5e8,#272b30);--card:light-dark(#f3f4f6,#181b1f);--deep:#1c2026;--acc:#ff4d1f;--acc2:light-dark(#ffe7de,#3b1c12);--ok:light-dark(#17784a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 110px}
+.num{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em}
+h1{font-size:30px;line-height:1.1;margin:4px 0 2px}
+h2{font-size:20px;line-height:1.25;margin:26px 0 10px}
+.sub{color:var(--mute);font-size:14px;margin:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.brand{font-size:15px;color:var(--acc)}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--acc2);color:var(--acc);white-space:nowrap}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0}
+.wd{text-align:center;font-size:13px;color:var(--mute)}
+.wd b{display:grid;place-items:center;margin:4px auto 0;width:38px;max-width:100%;aspect-ratio:1;border-radius:50%;font-size:15px;color:var(--ink);border:2px solid transparent}
+.wd.plan b{border-color:var(--line);border-style:dashed}
+.wd.done b{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wd.today{color:var(--ink);font-weight:700}
+.wd.today b{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.hero{background:var(--deep);color:#f4f4f2;border-radius:22px;padding:22px 20px 20px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:22px solid rgba(255,77,31,.22)}
+.hero h3{margin:0;font-size:15px;font-weight:500;color:#c7ccd2}
+.hero .ttl{font-size:28px;line-height:1.15;margin:6px 0 4px}
+.hero .meta{color:#c7ccd2;font-size:14px;margin:0 0 14px}
+.exl{list-style:none;margin:0 0 18px;padding:0;position:relative;z-index:1}
+.exl li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15px}
+.exl li span:last-child{color:#c7ccd2;white-space:nowrap;text-align:right}
+.lv{font-size:12px;color:var(--acc);font-weight:700;margin-right:6px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;position:relative;z-index:1}
+.btn:active{transform:scale(.98)}
+.btn2{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:15px}
+.hero .btn2{border-color:rgba(255,255,255,.3);color:#fff}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stat{background:var(--card);border-radius:16px;padding:12px 12px 10px}
+.stat .num{font-size:26px;line-height:1.1;display:block}
+.stat small{color:var(--mute);font-size:13px}
+.tip{margin-top:14px;border-left:4px solid var(--acc);padding:8px 0 8px 14px;font-size:15px}
+.tip b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:6px 10px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+.blk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bw{border-radius:14px;border:1.5px solid var(--line);padding:10px 8px;text-align:center;font-size:13px}
+.bw .num{font-size:22px;display:block}
+.bw.cur{border-color:var(--acc);background:var(--acc2)}
+.bw.dl{border-style:dashed}
+ul.rules{margin:0;padding-left:1.1em;font-size:15px}ul.rules li{margin:4px 0}
+.lad{margin-bottom:12px;border:1.5px solid var(--line);border-radius:18px;overflow:hidden}
+.lad h3{margin:0;padding:14px 16px 4px;font-size:17px}
+.lad .cur-t{padding:0 16px 10px;color:var(--mute);font-size:14px}
+.st{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 16px;min-height:48px}
+.st i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:var(--card);color:var(--mute)}
+.st.past i{background:var(--ink);color:var(--bg)}
+.st.on{background:var(--acc2)}.st.on i{background:var(--acc);color:#fff}
+.st span{flex:1}.st small{color:var(--mute);white-space:nowrap}
+.cue{padding:0 16px 14px 56px;font-size:14px;color:var(--mute);background:var(--acc2)}
+.cue.off{background:none}
+.cue button{margin-top:8px;min-height:40px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px}
+.bars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:130px;margin:6px 0 4px}
+.bar{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:12px;color:var(--mute)}
+.bar div{background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.bar.z div{background:var(--line)}
+.bl{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;font-size:12px;color:var(--mute);text-align:center}
+.hist{list-style:none;padding:0;margin:0}
+.hist li{border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+.hist .h1{display:flex;justify-content:space-between;gap:10px}
+.hist small{color:var(--mute);font-size:13px;display:block}
+textarea{width:100%;min-height:90px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{background:none;border:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mute)}
+nav button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:700}
+.ov{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto}
+.ovi{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0 18px}
+.prog div{height:100%;background:var(--acc);transition:width .3s}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:20px;line-height:1}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;margin-bottom:10px;min-height:56px}
+.opt b{display:block;font-size:17px}.opt small{color:var(--mute);font-size:14px}
+.opt.on{border-color:var(--acc);background:var(--acc2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-width:52px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px;padding:0 12px}
+.chip.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.q{font-size:26px;line-height:1.2;margin:6px 0 6px}
+.qh{color:var(--mute);font-size:15px;margin:0 0 18px}
+.stp{display:flex;align-items:center;gap:10px;margin:6px 0 18px}
+.stp button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font-size:24px;font-weight:700}
+.stp input{width:96px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);text-align:center;font-size:22px;font-weight:700}
+.stp span{color:var(--mute)}
+.lbl{font-weight:700;margin:0}.lbl small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.foot{margin-top:auto;padding-top:20px;display:grid;gap:10px}
+.ring{position:relative;width:min(72vw,300px);aspect-ratio:1;margin:10px auto 8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bgc{stroke:var(--line)}.ring .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ring.rest .fg{stroke:var(--ink)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .c .num{font-size:clamp(64px,22vw,104px);line-height:1}
+.ring .c small{color:var(--mute);font-size:15px}
+.pn{text-align:center;font-size:26px;line-height:1.2;margin:4px 0 2px;text-wrap:balance}
+.pm{text-align:center;color:var(--mute);margin:0 0 6px;font-size:15px}
+.pcue{background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--mute);margin:10px 0 0}
+.side{color:var(--acc);font-weight:700}
+.pc{display:flex;justify-content:center;gap:14px;align-items:center;margin:4px 0}
+.pc button{width:56px;height:56px;border-radius:50%;border:2px solid var(--line);background:var(--bg);font-size:26px;font-weight:700}
+.res{list-style:none;padding:0;margin:0 0 10px}
+.res li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:11px 0;font-size:15px}
+.res li span:last-child{text-align:right;color:var(--mute)}
+.res li.up span:last-child{color:var(--acc);font-weight:700}
+.fbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.fbs button{min-height:84px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:16px}
+.fbs button small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+#modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;padding:16px}
+#modal.on{display:flex}
+#modal .mb{background:var(--bg);border-radius:20px;padding:20px;width:100%;max-width:440px;display:grid;gap:10px}
+#modal h3{margin:0;font-size:19px}#modal p{margin:0 0 6px;color:var(--mute);font-size:15px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:70;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute);margin:10px 0 0}
+.figsvg{display:block;width:100%;height:auto}
+.figsvg .o path{fill:#6e432a;stroke:#6e432a;stroke-width:1.8;stroke-linejoin:round}
+.figsvg .o.fk path{fill:#553321;stroke:#553321}
+.figsvg .f.nk path{fill:#e2ab85}.figsvg .f.fk path{fill:#b47d5b}
+.figsvg .so{fill:#2c333d;stroke:#1b2027;stroke-width:1}.figsvg .so.fs{fill:#1f252c}
+.figsvg .shoe{fill:#3a414b;stroke:#1b2027;stroke-width:1}.figsvg .shoe.fs{fill:#262b32}
+.figsvg .hair{fill:#2a1b13}.figsvg .eye{fill:#2a1b13}.figsvg .ear{fill:#c98d67;stroke:#6e432a;stroke-width:.8}
+.figsvg .m1{fill:#e3241a}.figsvg .m2{fill:#ff9420}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;margin:6px 0 2px;font-size:13px;color:var(--mute)}
+.mleg b{color:var(--ink)}.mleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mleg .d1{background:#e3241a}.mleg .d2{background:#ff9420}
+.figsvg .fl{stroke:var(--line);stroke-width:3;stroke-linecap:round}
+.figsvg{overflow:hidden}
+.figsvg .pw{stroke:var(--mute);stroke-width:3;opacity:.5}
+.figsvg .pk{stroke:var(--mute);stroke-width:5;stroke-linecap:round;opacity:.8}
+.figsvg .pb{fill:var(--card);stroke:var(--mute);stroke-width:1.5;opacity:.9}
+.figsvg .pa{fill:var(--acc)}
+.figsvg .bd{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linecap:round}
+.demo{background:var(--card);border-radius:18px;padding:8px 10px;margin:8px 0 4px}
+.demo .figsvg{height:min(28vh,230px)}
+.demo.s .figsvg{height:min(20vh,160px)}
+.cue .figsvg{height:160px;margin:0 0 8px;background:var(--bg);border-radius:12px}
+.ring.sm{width:min(42vw,170px);margin:6px auto}
+.ring.sm .c .num{font-size:clamp(44px,13vw,66px)}
+.ring.sm .c small{font-size:13px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app" id="main"></div>
+<nav><div>
+<button data-a="tab" data-v="today" id="n-today"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>오늘</button>
+<button data-a="tab" data-v="plan" id="n-plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>플랜</button>
+<button data-a="tab" data-v="moves" id="n-moves"><svg viewBox="0 0 24 24"><path d="M4 20h4v-6h4v-5h4V4h4"/></svg>동작</button>
+<button data-a="tab" data-v="log" id="n-log"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>기록</button>
+</div></nav>
+<div class="ov" id="ov" hidden></div>
+<div id="modal"><div class="mb" id="mb"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='bodylog-v1';
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){S=null}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const DAYN=['일','월','화','수','목','금','토'], ORDER=[1,2,3,4,5,6,0];
+const GOAL={strength:'근력 키우기',fat:'체지방 감량',tone:'탄탄한 체형'};
+const st=(n,u,min,max,each,cue)=>({n,u,min,max,each:!!each,cue});
+
+const LAD={
+push:{t:'밀기 · 가슴/삼두',s:[
+ st('벽 푸시업','r',10,20,0,'벽에서 한 걸음 떨어져 손을 어깨 높이에 둡니다. 몸을 일직선으로 유지하고 가슴이 벽에 닿을 듯 내려갑니다.'),
+ st('인클라인 푸시업','r',8,15,0,'책상이나 싱크대 모서리를 잡습니다. 엉덩이가 꺾이지 않게 배에 힘을 줍니다.'),
+ st('낮은 인클라인 푸시업','r',8,15,0,'의자나 계단 높이로 낮춥니다. 팔꿈치는 몸통에서 약 45도.'),
+ st('푸시업','r',6,15,0,'손은 어깨보다 약간 넓게. 가슴이 바닥 한 뼘 위까지 내려가고 엉덩이가 처지지 않게 합니다.'),
+ st('다이아몬드 푸시업','r',6,12,0,'양손 엄지와 검지로 마름모를 만듭니다. 팔꿈치를 몸에 붙여 삼두를 씁니다.'),
+ st('아처 푸시업','r',4,8,1,'손을 넓게 짚고 한쪽 팔은 편 채 반대쪽으로 체중을 옮기며 내려갑니다.')]},
+pike:{t:'어깨 밀기',s:[
+ st('무릎 굽힌 파이크 푸시업','r',6,12,0,'엉덩이를 높이 들고 무릎은 살짝 굽힙니다. 정수리가 두 손 앞쪽으로 내려갑니다.'),
+ st('파이크 푸시업','r',6,12,0,'다리를 펴고 몸을 거꾸로 된 V자로. 팔꿈치는 뒤쪽으로 접힙니다.'),
+ st('발 올린 파이크 푸시업','r',5,10,0,'발을 의자에 올려 상체를 더 세웁니다. 목에 힘을 빼고 천천히.'),
+ st('벽 핸드스탠드 홀드','s',15,45,0,'벽을 등지고 손을 짚은 뒤 발로 벽을 걸어 올라갑니다. 갈비뼈를 닫고 몸통을 곧게.')]},
+dip:{t:'딥스 · 가슴 아래/삼두',s:[
+ st('벤치 딥스','r',8,15,0,'튼튼한 의자 끝을 잡고 무릎을 굽힙니다. 어깨 앞쪽이 불편하면 깊이를 줄이세요.'),
+ st('서포트 홀드','s',15,40,0,'평행봉 위에서 팔을 펴고 어깨를 귀에서 멀리 끌어내려 버팁니다.'),
+ st('네거티브 딥스','r',3,6,0,'점프로 올라간 뒤 3~5초에 걸쳐 천천히 내려옵니다.'),
+ st('딥스','r',5,12,0,'상체를 약간 숙이고 어깨가 팔꿈치 높이까지만 내려갑니다.')]},
+pullBar:{t:'당기기 · 등/이두',s:[
+ st('데드행','s',15,40,0,'철봉에 매달려 어깨를 살짝 끌어내려 고정합니다.'),
+ st('스캐풀러 풀업','r',6,12,0,'팔은 편 채 날개뼈만 아래로 당겨 몸을 몇 cm 끌어올립니다.'),
+ st('네거티브 풀업','r',3,6,0,'의자를 딛고 턱을 바 위에 올린 뒤 3~5초에 걸쳐 내려옵니다.'),
+ st('친업','r',3,8,0,'손바닥이 몸쪽을 향하게. 가슴을 바 쪽으로 끌어당깁니다.'),
+ st('풀업','r',4,10,0,'손바닥이 바깥쪽. 반동 없이 턱이 바를 넘을 때까지.'),
+ st('아처 풀업','r',3,6,1,'넓게 잡고 한쪽 팔 쪽으로 몸을 끌어올리며 반대 팔은 폅니다.')]},
+pullBand:{t:'당기기 · 밴드',s:[
+ st('밴드 풀어파트','r',12,20,0,'팔을 편 채 가슴 앞에서 밴드를 양옆으로 벌리며 날개뼈를 모읍니다.'),
+ st('밴드 로우','r',10,15,0,'앉아서 발에 밴드를 걸고 팔꿈치를 뒤로 당깁니다.'),
+ st('밴드 페이스풀','r',12,20,0,'얼굴 높이로 당기며 팔꿈치를 높게 벌립니다.'),
+ st('밴드 랫풀다운','r',10,15,0,'문틀 위에 밴드를 고정하고 팔꿈치를 옆구리로 끌어내립니다.')]},
+pullFloor:{t:'당기기 · 도구 없이',s:[
+ st('슈퍼맨 홀드','s',15,40,0,'엎드려 팔다리를 살짝 들고 버팁니다. 목은 길게.'),
+ st('프론 Y-T-W 레이즈','r',6,10,0,'엎드려 팔로 Y, T, W 모양을 차례로 그리며 날개뼈를 모읍니다. 세 동작이 1회.'),
+ st('리버스 스노우엔젤','r',8,15,0,'엎드려 팔을 바닥에서 띄운 채 머리 위에서 허리까지 크게 원을 그립니다.'),
+ st('슈퍼맨 풀','r',10,20,0,'엎드려 팔을 앞으로 뻗었다가 풀업하듯 팔꿈치를 옆구리로 당기며 날개뼈를 조입니다.')]},
+legs:{t:'하체 · 스쿼트',s:[
+ st('박스 스쿼트','r',10,20,0,'의자에 살짝 앉았다 일어납니다. 무릎은 발끝 방향으로.'),
+ st('에어 스쿼트','r',12,25,0,'발은 어깨너비, 허벅지가 바닥과 평행할 때까지. 뒤꿈치는 바닥에.'),
+ st('일시정지 스쿼트','r',10,20,0,'가장 낮은 지점에서 3초 멈춘 뒤 일어납니다.'),
+ st('불가리안 스플릿 스쿼트','r',6,12,1,'뒷발을 의자에 올리고 앞다리로 내려갑니다. 상체는 살짝 앞으로.'),
+ st('쉬림프 스쿼트 (벽 보조)','r',4,8,1,'벽을 짚고 한 다리로 서서 뒷무릎이 바닥에 닿을 듯 내려갑니다.'),
+ st('피스톨 박스 스쿼트','r',4,8,1,'한 다리로 의자에 천천히 앉았다가 일어납니다.')]},
+legs2:{t:'하체 · 힙/런지',s:[
+ st('글루트 브릿지','r',12,20,0,'누워서 무릎을 세우고 엉덩이를 조이며 들어 올려 1초 멈춥니다.'),
+ st('리버스 런지','r',8,12,1,'뒤로 크게 한 발. 앞 무릎은 발목 위에 둡니다.'),
+ st('싱글레그 글루트 브릿지','r',8,15,1,'한 다리를 들고 반대쪽 엉덩이로만 들어 올립니다.'),
+ st('스텝업','r',8,12,1,'튼튼한 의자나 계단에 오르며 앞다리로만 밀어 올립니다.'),
+ st('점프 스쿼트','r',8,15,0,'부드럽게 착지하고 무릎이 안으로 모이지 않게.')]},
+core:{t:'코어 · 앞',s:[
+ st('데드버그','r',8,12,1,'허리를 바닥에 붙인 채 반대쪽 팔과 다리를 천천히 뻗습니다.'),
+ st('플랭크','s',20,60,0,'팔꿈치는 어깨 아래. 엉덩이를 조이고 몸을 일직선으로.'),
+ st('턱 할로우 홀드','s',15,40,0,'무릎을 굽혀 가슴 쪽으로. 허리를 바닥에 누르고 어깨를 띄웁니다.'),
+ st('할로우 홀드','s',15,45,0,'팔다리를 펴고 바나나 모양으로 버팁니다. 허리가 뜨면 다리를 더 높이세요.'),
+ st('할로우 락','r',10,20,0,'할로우 자세 그대로 앞뒤로 작게 흔듭니다.')]},
+core2:{t:'코어 · 옆/회전',s:[
+ st('버드독','r',8,12,1,'네발 자세에서 반대쪽 팔과 다리를 뻗고 2초 멈춥니다.'),
+ st('사이드 플랭크','s',15,45,1,'팔꿈치를 어깨 아래에 두고 몸 옆선을 일직선으로.'),
+ st('라잉 레그 레이즈','r',8,15,0,'허리를 바닥에 붙인 채 다리를 천천히 내립니다.'),
+ st('브이업','r',6,12,0,'팔과 다리를 동시에 들어 V자를 만듭니다.'),
+ st('의자 L-싯 홀드','s',10,30,0,'튼튼한 의자 두 개 사이에서 팔로 버티며 다리를 앞으로 들어 올립니다.')]}
+};
+function lad(k){
+ const e=S.p.eq;
+ if(k==='pull')return e.bar?LAD.pullBar:e.band?LAD.pullBand:LAD.pullFloor;
+ const L=LAD[k],s=L.s.slice();
+ if(k==='core'&&e.bar)s[4]=st('행잉 니레이즈','r',6,12,0,'철봉에 매달려 반동 없이 무릎을 가슴 쪽으로 끌어올립니다.');
+ if(k==='core2'&&e.bar)s[4]=st('행잉 레그레이즈','r',5,10,0,'철봉에 매달려 다리를 편 채 골반을 말아 올립니다.');
+ if(k==='legs2'&&S.p.low)s[4]=st('템포 스쿼트','r',8,15,0,'4초에 걸쳐 내려가고 1초에 일어납니다. 점프 없이 강도를 올립니다.');
+ return {t:L.t,s};
+}
+function lv(k){
+ const s=lad(k).s;let v=S.lv[k];
+ if(!v)v=S.lv[k]={l:1,t:s[0].min};
+ v.l=Math.min(s.length,Math.max(1,v.l|0));
+ const c=s[v.l-1];v.t=Math.min(c.max,Math.max(c.min,+v.t||c.min));
+ return v;
+}
+function initLv(d){
+ const pu=+d.pu||0,sq=+d.sq||0,pl=+d.pl||0;
+ const push=pu===0?1:pu<=3?2:pu<=9?3:pu<=19?4:pu<=29?5:6;
+ const legs=sq<10?1:sq<25?2:sq<40?3:4;
+ const core=pl<20?1:pl<45?2:pl<90?3:4;
+ const pull=S.p.eq.bar?[1,2,4,5,6][+d.pb||0]:push<=2?1:push<=4?2:3;
+ const L={push,pike:[1,1,1,2,2,3][push-1],dip:[1,1,1,2,3,4][push-1],pull,legs,legs2:Math.min(4,legs),core,core2:Math.min(4,core)};
+ S.lv={};for(const k in L){S.lv[k]={l:L[k],t:0};lv(k)}
+}
+const fmt=(t,u,each)=>(u==='s'?t+'초':t+'회')+(each?' · 좌우':'');
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const mon=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const fullDone=()=>S.hist.filter(h=>!h.partial).length;
+function weekInfo(){const n=Math.floor(fullDone()/Math.max(1,S.p.days.length));return {n,blk:Math.floor(n/4)+1,wk:n%4+1,dl:n%4===3}}
+const nextType=()=>S.si%2===0?'A':'B';
+const TNAME={A:'A 세션 · 밀기 + 스쿼트',B:'B 세션 · 어깨 + 힙'};
+
+function plan(type){
+ const p=S.p,m=p.min,dl=weekInfo().dl;
+ const keys=type==='A'?['push','legs','pull','core']:[p.eq.dip?'dip':'pike','legs2','pull','core2'];
+ if(m>=45)keys.push(type==='A'?'pike':(p.eq.dip?'pike':'push'));
+ let sets=m<=15?2:m<=30?3:4;if(dl)sets=Math.max(1,sets-1);
+ const rest=p.goal==='strength'?(m<=15?60:90):p.goal==='tone'?60:30;
+ const ex=keys.map(k=>{const v=lv(k),c=lad(k).s[v.l-1],inc=c.u==='s'?5:1;
+  const t=dl?Math.max(c.min,Math.round(v.t*.8/inc)*inc):v.t;
+  return {k,n:c.n,u:c.u,each:c.each,cue:c.cue,l:v.l,t}});
+ return {type,keys,ex,sets,rest,circuit:p.goal==='fat',dl};
+}
+function buildSteps(P){
+ const W=[],p=S.p,m=p.min;
+ const warm=[['팔 돌리기',30,'앞뒤로 크게 15초씩 돌립니다.'],['고양이-소 자세',30,'네발 자세에서 등을 둥글게 말았다가 오목하게 폅니다.'],[p.low?'제자리 걷기 (무릎 높이)':'점핑잭',40,'심박을 서서히 올립니다.'],['힙 서클',30,'손은 허리에, 골반으로 큰 원을 그립니다.'],['월드 그레이티스트 스트레치',40,'런지 자세에서 팔을 하늘로 열어 줍니다. 좌우 번갈아.']];
+ warm.slice(0,m<=15?3:5).forEach(w=>W.push({kind:'work',ph:'준비운동',n:w[0],u:'s',t:w[1],cue:w[2],auto:1}));
+ const add=(e,si)=>W.push({kind:'work',ph:P.circuit?'서킷 '+(si+1)+'/'+P.sets+'라운드':'본운동',k:e.k,n:e.n,u:e.u,t:e.t,each:e.each,cue:e.cue,set:si+1,sets:P.sets});
+ const lastEx=P.ex.length-1;
+ if(P.circuit){for(let r=0;r<P.sets;r++)P.ex.forEach((e,i)=>{add(e,r);if(!(i===lastEx&&r===P.sets-1))W.push({kind:'rest',sec:i===lastEx?60:20})})}
+ else P.ex.forEach((e,i)=>{for(let s=0;s<P.sets;s++){add(e,s);if(!(i===lastEx&&s===P.sets-1))W.push({kind:'rest',sec:P.rest})}});
+ if(p.goal==='fat'){
+  const F=p.low?[['스텝잭','옆으로 한 발씩 벌리며 팔을 머리 위로.'],['슬로우 마운틴 클라이머','플랭크에서 무릎을 가슴 쪽으로 천천히 번갈아.'],['스쿼트 펄스','스쿼트 아래쪽에서 작게 오르내립니다.']]:[['마운틴 클라이머','플랭크 자세에서 빠르게 무릎을 번갈아 당깁니다.'],['점프 스쿼트','부드럽게 착지하고 바로 다음 반복.'],['버피','손 짚고 다리 뒤로, 돌아와 가볍게 점프.']];
+  const R=m<=15?1:m<=30?2:3;W.push({kind:'rest',sec:30});
+  for(let r=0;r<R;r++)F.forEach((f,i)=>{W.push({kind:'work',ph:'마무리 인터벌 '+(r+1)+'/'+R,n:f[0],u:'s',t:30,cue:f[1],auto:1});if(!(r===R-1&&i===F.length-1))W.push({kind:'rest',sec:15})});
+ }
+ const cool=[['가슴 스트레치',30,'문틀에 팔을 대고 몸을 앞으로 기울입니다.'],['햄스트링 스트레치',30,'한 다리를 앞으로 뻗고 허리를 편 채 숙입니다.'],['고관절 굴곡근 스트레치',40,'무릎 꿇은 런지 자세에서 골반을 앞으로 밉니다. 좌우 20초씩.'],['아이 자세',30,'무릎 꿇고 엉덩이를 뒤꿈치에, 팔은 앞으로 길게.']];
+ cool.slice(0,m<=15?2:4).forEach(c=>W.push({kind:'work',ph:'정리운동',n:c[0],u:'s',t:c[1],cue:c[2],auto:1}));
+ return W;
+}
+const est=W=>Math.max(5,Math.round(W.reduce((a,x)=>a+(x.kind==='rest'?x.sec:(x.u==='s'?x.t:x.t*3.5)*(x.each?2:1)),0)/60));
+function streak(){
+ const tgt=S.p.days.length,c={};
+ S.hist.forEach(h=>{if(h.partial)return;const k=dk(mon(new Date(h.ts)));c[k]=(c[k]||0)+1});
+ let w=mon(new Date()),n=0,first=true;
+ for(let i=0;i<200;i++){const k=dk(w);if((c[k]||0)>=tgt)n++;else if(!first)break;first=false;w.setDate(w.getDate()-7)}
+ return n;
+}
+const TIPS=['자세가 먼저입니다. 마지막 두 번이 흐트러지면 거기서 멈추고 실제 한 횟수를 기록하세요.','모든 세트에서 목표를 채우면 다음 목표가 자동으로 올라가고, 범위 끝에 닿으면 다음 동작으로 넘어갑니다.','같은 근육은 48시간 쉬게 하세요. 근육은 운동할 때가 아니라 쉬는 동안 자랍니다.','4주차는 회복 주간입니다. 세트를 하나 줄이고 강도를 80%로 낮춰 다음 블록을 준비합니다.','근육 피로와 통증은 다릅니다. 관절이 찌릿하거나 아프면 그 동작은 한 단계 낮추세요.','힘을 쓸 때 내쉬고 돌아올 때 들이쉽니다. 숨을 참고 버티지 마세요.','단백질은 매 끼니 손바닥 한 장 크기를 기준으로 챙기면 회복이 빠릅니다.'];
+
+// ---------- 동작 애니메이션 (옆모습 막대인형, 관절 각도 IK) ----------
+const D2R=Math.PI/180,dv=(a,l)=>[Math.sin(a*D2R)*l,Math.cos(a*D2R)*l],ad=(p,v)=>[p[0]+v[0],p[1]+v[1]];
+const bl=(ax,ay,ph,o)=>Object.assign({h:[ax+51*Math.sin(ph*D2R),ay-51*Math.cos(ph*D2R)],T:180-ph,F:[ax,ay]},o||{});
+const X=(b,o)=>Object.assign({},b,o);
+const AN=(k,d,p,o)=>Object.assign({k,d,p:p||[]},o||{});
+const STD={h:[110,68],T:180,H:[112,73],F:[110,119]};
+const HANG={h:[111,64],T:181,H:[110,-8],F:[100,100]},TOPP={h:[114,40],T:180,H:[110,-8],F:[104,76]};
+const PU_A=bl(68,116,66.4,{H:[148,120]}),PU_B=bl(68,116,82,{H:[148,120]});
+const SQ_A={h:[100,68],T:180,H:[138,40],F:[100,119]},SQ_B={h:[82,92],T:145,H:[136,60],F:[100,119]},BOX_B={h:[80,86],T:150,H:[132,56],F:[100,119]};
+const GB_A={h:[88,114],T:-87,H:[92,120],F:[118,119]},GB_B={h:[90,92],T:-58,H:[96,120],F:[118,119]};
+const SUP={h:[100,118],T:-90,H:[100,121],F:[151,118]},PR={h:[92,114],T:99,H:[164,102],F:[42,114]};
+const QD={h:[88,95],T:101.5,H:[124,122],F:[62,119]},PL=bl(47,116,77.4,{H:[150,120]});
+const FR={h:[110,68],T:180,ha:-3,ha2:3,F:[106,119],F2:[114,119]},FRH={h:[110,68],T:180,H:[98,66],H2:[122,66],F:[102,119],F2:[118,119]};
+const SP={h:[111,66],T:180,H:[110,70],F:[98,102]},DB={h:[108,86],T:166,H:[110,70],F:[96,118]};
+const DB0={h:[100,118],T:-90},WG={h:[88,98],T:115,ha:11,ha2:8,F:[128,119],F2:[40,117]};
+const SQH={h:[96,96],T:120,H:[128,120],F:[104,119]},JMP={h:[110,52],T:180,H:[114,-20],F:[110,103]};
+const BAR=['bar',-10,76,146],PBAR=['bar',70,70,150],BOXC=['box',40,88,78];
+const ANIM={
+'벽 푸시업':AN([bl(96,119,18,{H:[158,42]}),bl(96,119,34,{H:[158,46]})],[1300,1300],[['wall',162]]),
+'인클라인 푸시업':AN([bl(55,119,49,{H:[153,78]}),bl(55,119,60,{H:[153,78]})],[1300,1300],[['box',150,80,205]]),
+'낮은 인클라인 푸시업':AN([bl(40,119,67,{H:[153,98]}),bl(40,119,79,{H:[153,98]})],[1300,1300],[['box',150,100,195]]),
+'푸시업':AN([PU_A,PU_B],[1200,1200]),
+'다이아몬드 푸시업':AN([X(PU_A,{H:[144,120]}),bl(68,116,81,{H:[144,120]})],[1200,1200]),
+'아처 푸시업':AN([X(PU_A,{H2:[186,120]}),bl(68,116,80,{H:[148,120],H2:[192,120]})],[1400,1400]),
+'무릎 굽힌 파이크 푸시업':AN([{h:[84,76],T:51,H:[138,120],F:[72,119]},{h:[94,84],T:42,H:[138,120],F:[72,119]}],[1300,1300]),
+'파이크 푸시업':AN([{h:[84,76],T:51,H:[138,120],F:[59,119]},{h:[94,84],T:42,H:[138,120],F:[59,119]}],[1300,1300]),
+'발 올린 파이크 푸시업':AN([{h:[95,62],T:30,H:[128,120],F:[55,94]},{h:[100,74],T:24,H:[128,120],F:[55,94]}],[1300,1300],[['box',28,97,72]]),
+'벽 핸드스탠드 홀드':AN([{h:[146,48],T:3,H:[148,120],F:[134,-2]},{h:[147,47],T:2,H:[148,120],F:[133,-3]}],[1600,1600],[['wall',128]]),
+'벤치 딥스':AN([{h:[84,82],T:184,H:[78,86],F:[118,119]},{h:[85,102],T:183,H:[78,86],F:[118,119]}],[1300,1300],[['box',40,88,80]]),
+'서포트 홀드':AN([SP,X(SP,{h:[111,67],F:[98,103]})],[1600,1600],[PBAR]),
+'네거티브 딥스':AN([SP,DB],[3200,900],[PBAR]),
+'딥스':AN([SP,DB],[1300,1300],[PBAR]),
+'데드행':AN([HANG,X(HANG,{h:[111,61],F:[100,97]})],[1600,1600],[BAR]),
+'스캐풀러 풀업':AN([HANG,X(HANG,{h:[111,57],F:[100,93]})],[1000,1000],[BAR]),
+'네거티브 풀업':AN([TOPP,HANG],[3200,900],[BAR]),
+'친업':AN([HANG,TOPP],[1200,1200],[BAR]),
+'풀업':AN([HANG,TOPP],[1200,1200],[BAR]),
+'아처 풀업':AN([X(HANG,{H2:[148,-8]}),{h:[112,40],T:182,H:[106,-8],H2:[150,-8],F:[102,76]}],[1400,1400],[['bar',-10,76,170]]),
+'밴드 풀어파트':AN([{h:[110,68],T:180,H:[92,42],H2:[128,42],F:[106,119],F2:[114,119]},{h:[110,68],T:180,H:[64,36],H2:[156,36],F:[106,119],F2:[114,119]}],[1100,1100],[['band','H','H2']],{v:'f',sa:1}),
+'밴드 로우':AN([{h:[80,114],T:172,H:[120,100],F:[131,119]},{h:[80,114],T:184,H:[92,98],F:[131,119]}],[1100,1100],[['band','F','H']]),
+'밴드 페이스풀':AN([X(STD,{H:[148,30]}),X(STD,{H:[118,22]})],[1100,1100],[['wall',200],['band',[198,28],'H']],{es:1}),
+'밴드 랫풀다운':AN([X(STD,{H:[114,-4]}),X(STD,{H:[118,30]})],[1100,1100],[['band',[112,-21],'H']]),
+'슈퍼맨 홀드':AN([X(PR,{T:100,H:[166,100],F:[42,108]}),X(PR,{T:98,H:[166,104],F:[42,112]})],[1600,1600]),
+'프론 Y-T-W 레이즈':AN([X(PR,{H:[164,100]}),X(PR,{H:[164,100]}),X(PR,{H:[128,96]}),X(PR,{H:[128,96]})],[700,500,700,500],[],{es:1}),
+'리버스 스노우엔젤':AN([X(PR,{H:[164,104]}),X(PR,{H:[90,104]})],[1400,1400],[],{sa:1}),
+'슈퍼맨 풀':AN([X(PR,{H:[164,100],F:[42,108]}),X(PR,{H:[128,96],F:[42,108]})],[900,900],[],{es:1}),
+'박스 스쿼트':AN([SQ_A,BOX_B],[1300,1300],[BOXC]),
+'에어 스쿼트':AN([SQ_A,SQ_B],[1200,1200]),
+'일시정지 스쿼트':AN([SQ_A,SQ_B,SQ_B],[1200,1500,1000]),
+'불가리안 스플릿 스쿼트':AN([{h:[88,72],T:172,H:[96,76],F:[110,119],F2:[50,84]},{h:[84,94],T:162,H:[98,99],F:[110,119],F2:[50,84]}],[1300,1300],[['box',18,88,56]]),
+'쉬림프 스쿼트 (벽 보조)':AN([{h:[104,68],T:176,H:[143,44],F:[108,119],F2:[78,96]},{h:[98,96],T:160,H:[143,62],F:[108,119],F2:[60,108]}],[1500,1500],[['wall',146]]),
+'피스톨 박스 스쿼트':AN([X(SQ_A,{F2:[130,112]}),X(BOX_B,{F2:[130,80]})],[1500,1500],[BOXC]),
+'글루트 브릿지':AN([GB_A,GB_B,GB_B],[1000,800,1100]),
+'리버스 런지':AN([X(STD,{F2:[110,119]}),{h:[88,96],T:176,H:[93,100],F:[110,119],F2:[52,119]}],[1300,1300]),
+'싱글레그 글루트 브릿지':AN([X(GB_A,{F2:[136,92]}),X(GB_B,{F2:[140,70]}),X(GB_B,{F2:[140,70]})],[1000,800,1100]),
+'스텝업':AN([{h:[96,70],T:168,H:[104,75],F:[132,89],F2:[88,119]},{h:[130,40],T:180,H:[132,79],F:[132,89],F2:[118,72]}],[1300,1300],[['box',124,92,178]]),
+'점프 스쿼트':AN([{h:[82,92],T:145,H:[70,90],F:[100,119]},{h:[100,52],T:180,H:[104,-20],F:[100,103]}],[650,650]),
+'템포 스쿼트':AN([SQ_A,SQ_B],[3500,1000]),
+'데드버그':AN([X(DB0,{H:[66,80],H2:[30,108],F:[118,98],F2:[150,112]}),X(DB0,{H:[30,108],H2:[66,80],F:[150,112],F2:[118,98]})],[1400,1400]),
+'플랭크':AN([PL,bl(47,116,77,{H:[150,120]})],[1800,1800]),
+'턱 할로우 홀드':AN([{h:[100,118],T:-105,H:[104,100],F:[118,94]},{h:[100,118],T:-102,H:[106,101],F:[118,95]}],[1600,1600]),
+'할로우 홀드':AN([{h:[100,118],T:-104,H:[32,96],F:[150,104]},{h:[100,118],T:-102,H:[32,98],F:[150,106]}],[1600,1600]),
+'할로우 락':AN([{h:[100,116],T:-100,H:[34,92],F:[150,108]},{h:[100,118],T:-110,H:[36,104],F:[148,96]}],[700,700]),
+'행잉 니레이즈':AN([{h:[111,64],T:181,H:[110,-8],F:[106,112]},{h:[112,62],T:178,H:[110,-8],F:[136,88]}],[1100,1100],[BAR]),
+'버드독':AN([QD,X(QD,{H:[160,84],H2:[124,122],F2:[38,90]}),X(QD,{H:[160,84],H2:[124,122],F2:[38,90]})],[1000,1200,1000]),
+'사이드 플랭크':AN([X(PL,{H2:[132,58]}),bl(47,116,76,{H:[150,120],H2:[134,56]})],[1800,1800]),
+'라잉 레그 레이즈':AN([X(SUP,{F:[104,67]}),X(SUP,{F:[150,114]})],[1800,1100]),
+'브이업':AN([{h:[100,118],T:-90,ha:-92,F:[151,118]},{h:[100,118],T:-135,ha:-245,F:[128,74]}],[1000,1000]),
+'의자 L-싯 홀드':AN([{h:[112,76],T:181,H:[110,80],F:[163,78]},{h:[112,75],T:181,H:[110,80],F:[163,76]}],[1600,1600],[['box',96,82,126]]),
+'행잉 레그레이즈':AN([{h:[111,64],T:181,H:[110,-8],F:[109,115]},{h:[113,60],T:176,H:[110,-8],F:[162,52]}],[1300,1300],[BAR]),
+'팔 돌리기':AN([X(STD,{ha:0}),X(STD,{ha:90}),X(STD,{ha:180}),X(STD,{ha:270}),X(STD,{ha:360})],[450,450,450,450,0],[],{ease:'lin'}),
+'고양이-소 자세':AN([X(QD,{cv:9,N:-40}),X(QD,{cv:-6,N:25})],[1600,1600]),
+'제자리 걷기 (무릎 높이)':AN([X(STD,{F:[120,96],F2:[110,119],H:[96,70],H2:[126,66]}),X(STD,{F:[110,119],F2:[120,96],H:[126,66],H2:[96,70]})],[500,500]),
+'점핑잭':AN([FR,X(FR,{h:[110,64],ha:-155,ha2:155,F:[90,115],F2:[130,115]})],[450,450],[],{v:'f'}),
+'힙 서클':AN([FRH,X(FRH,{h:[102,69],T:174,H:[90,67],H2:[114,67]}),X(FRH,{h:[110,71],H:[98,69],H2:[122,69]}),X(FRH,{h:[118,69],T:186,H:[106,67],H2:[130,67]})],[600,600,600,600],[],{v:'f'}),
+'월드 그레이티스트 스트레치':AN([WG,X(WG,{ha2:172}),X(WG,{ha2:172})],[1200,1000,1200]),
+'스텝잭':AN([FR,X(FR,{ha:-155,ha2:155,F2:[134,117]}),FR,X(FR,{ha:-155,ha2:155,F:[86,117]})],[450,450,450,450],[],{v:'f'}),
+'슬로우 마운틴 클라이머':AN([X(PU_A,{F:[100,112],F2:[68,116]}),X(PU_A,{F:[68,116],F2:[100,112]})],[900,900]),
+'마운틴 클라이머':AN([X(PU_A,{F:[100,112],F2:[68,116]}),X(PU_A,{F:[68,116],F2:[100,112]})],[320,320]),
+'스쿼트 펄스':AN([SQ_B,X(SQ_B,{h:[85,86],T:148})],[350,350]),
+'버피':AN([STD,SQH,PU_A,SQH,JMP],[500,350,350,400,450]),
+'가슴 스트레치':AN([{h:[110,68],T:180,H:[80,32],F:[110,119],F2:[100,119]},{h:[114,70],T:175,H:[80,32],F:[110,119],F2:[100,119]}],[1800,1800],[['wall',76]]),
+'햄스트링 스트레치':AN([{h:[104,72],T:180,H:[106,76],F:[128,119],F2:[96,119]},{h:[100,76],T:100,H:[126,104],F:[128,119],F2:[96,119]}],[1800,1800]),
+'고관절 굴곡근 스트레치':AN([{h:[84,92],T:180,H:[112,92],F:[124,119],F2:[50,119]},{h:[92,96],T:180,H:[118,96],F:[124,119],F2:[50,119]}],[1800,1800]),
+'아이 자세':AN([{h:[84,106],T:80,H:[160,121],F:[84,119]},{h:[84,105],T:83,H:[160,121],F:[84,119]}],[2000,2000])
+};
+function norm(A){
+ if(A.n)return A;A.n=1;A.k=A.k.map(f=>({...f}));
+ const K=new Set();A.k.forEach(f=>Object.keys(f).forEach(k=>K.add(k)));
+ const base=[...K].filter(k=>!['H2','F2','ha2'].includes(k)),L=A.k.length;
+ A.k.forEach((f,i)=>base.forEach(k=>{if(f[k]==null)for(let j=1;j<=L;j++){const g=A.k[(i-j+L)%L];if(g[k]!=null){f[k]=g[k];break}}}));
+ A.k.forEach(f=>{if(f.H2==null)f.H2=f.H;if(f.F2==null)f.F2=f.F;if(f.ha!=null&&f.ha2==null)f.ha2=f.ha;if(f.cv==null)f.cv=0;if(f.N==null)f.N=0});
+ return A;
+}
+function ik(P,Q,a,b,s){
+ let dx=Q[0]-P[0],dy=Q[1]-P[1],d=Math.hypot(dx,dy);const mx=a+b-.01,mn=Math.abs(a-b)+.01;
+ if(d>mx){dx*=mx/d;dy*=mx/d;d=mx}if(d<mn){if(d<1e-6){dx=0;dy=mn}else{dx*=mn/d;dy*=mn/d}d=mn}
+ const base=Math.atan2(dx,dy)/D2R,off=Math.acos(Math.min(1,Math.max(-1,(a*a+d*d-b*b)/(2*a*d))))/D2R;
+ return [ad(P,dv(base+s*off,a)),[P[0]+dx,P[1]+dy]];
+}
+function limb(R,tg,ha,s,sa){const T=ha!=null?ad(R,dv(ha,45)):tg;if(sa)return [R,T];const [J,E]=ik(R,T,20,19,s);return [R,J,E]}
+function leg(R,tg,s,ts){const [K,E]=ik(R,tg,26,25,s),th=Math.atan2(E[0]-K[0],E[1]-K[1])/D2R;return [R,K,E,ad(E,dv(th+ts*90,7))]}
+function lp(a,b,u){const o={};for(const k in a){const x=a[k],y=b[k];o[k]=Array.isArray(x)?[x[0]+(y[0]-x[0])*u,x[1]+(y[1]-x[1])*u]:typeof x==='number'?x+(y-x)*u:x}return o}
+const RM=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+function poseAt(A,ms){
+ const k=A.k,n=k.length;
+ if(RM)return k[Math.floor(ms/1500)%n];
+ const tot=A.d.reduce((a,b)=>a+b,0);let t=ms%tot,i=0;
+ while(i<n-1&&t>=A.d[i]){t-=A.d[i];i++}
+ let u=A.d[i]?Math.min(1,t/A.d[i]):1;if(A.ease!=='lin')u=(1-Math.cos(Math.PI*u))/2;
+ return lp(k[i],k[(i+1)%n],u);
+}
+const pts=a=>a.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ');
+// ---- 인체 렌더러: 관절 사이를 근육 윤곽 프로파일로 채운 남성 체형 ----
+const pf=k=>t=>{t=Math.max(0,Math.min(1,t));for(let i=1;i<k.length;i++)if(t<=k[i][0]){const a=k[i-1],b=k[i],u=(t-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*u}return k[k.length-1][1]};
+const PRO={
+ th:[pf([[0,7],[.35,7.7],[.8,5.4],[1,4.4]]),pf([[0,6.9],[.45,6.1],[.85,4.6],[1,4.2]])],
+ sh:[pf([[0,4],[.3,3.4],[1,2.4]]),pf([[0,4],[.28,6],[.6,3.6],[1,2.4]])],
+ ua:[pf([[0,4.6],[.55,5.3],[1,3.2]]),pf([[0,4.9],[.4,5.4],[1,3.4]])],
+ fa:[pf([[0,3.9],[.25,4.3],[1,2.3]]),pf([[0,3.7],[.25,3.9],[1,2.3]])],
+ to:[pf([[0,10.8],[.15,9.2],[.38,7.4],[.7,9.4],[1,7.6]]),pf([[0,8.6],[.3,8.3],[.5,7.8],[.75,11.2],[.9,10],[1,7]])],
+ tf:[pf([[0,10.5],[.3,9.4],[.7,12.6],[.9,14],[1,7]]),pf([[0,10.5],[.3,9.4],[.7,12.6],[.9,14],[1,7]])],
+ thf:[pf([[0,7.2],[.4,6.6],[1,4.4]]),pf([[0,6.6],[.4,6],[1,4.2]])],
+ shf:[pf([[0,4.2],[.3,4.8],[1,2.5]]),pf([[0,4],[.3,4.4],[1,2.4]])],
+ uaf:[pf([[0,5],[.5,5],[1,3.3]]),pf([[0,5],[.5,4.8],[1,3.3]])],
+ ft:[pf([[0,2.8],[1,2.2]]),pf([[0,2.6],[1,1.8]])],
+ nk:[pf([[0,4.2]]),pf([[0,4.2]])]
+};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+function seg(A,B,pr,flip){const dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1,u=[dx/L,dy/L];return {A,u,n:[u[1],-u[0]],L,p:flip?[pr[1],pr[0]]:pr}}
+function at(g,t,s,k){const w=(s>0?g.p[0]:g.p[1])(t)*k;const c=(g.cv||0)*4*Math.max(0,t*(1-t));return [g.A[0]+g.u[0]*g.L*t+g.n[0]*(s*w+c),g.A[1]+g.u[1]*g.L*t+g.n[1]*(s*w+c)]}
+const dP=P=>'M'+P.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join('L')+'Z';
+function sp(g,t0=0,t1=1,k=1){const N=8,P=[];for(let i=0;i<=N;i++)P.push(at(g,t0+(t1-t0)*i/N,1,k));for(let i=N;i>=0;i--)P.push(at(g,t0+(t1-t0)*i/N,-1,k));return dP(P)}
+function circ(c,r){return `M${(c[0]-r).toFixed(1)},${c[1].toFixed(1)}a${r},${r} 0 1,0 ${2*r},0a${r},${r} 0 1,0 ${-2*r},0Z`}
+function musP(g,s,t0,t1,k){const N=8,P=[];
+ if(!s){for(let i=0;i<=N;i++)P.push(at(g,t0+(t1-t0)*i/N,1,k));for(let i=N;i>=0;i--)P.push(at(g,t0+(t1-t0)*i/N,-1,k))}
+ else{for(let i=0;i<=N;i++)P.push(at(g,t0+(t1-t0)*i/N,s,.96));for(let i=N;i>=0;i--)P.push(at(g,t0+(t1-t0)*i/N,s,.96-.8*Math.sin(Math.PI*i/N)))}
+ return dP(P)}
+const grp=(parts,c)=>{const s=parts.map(d=>`<path d="${d}"/>`).join('');return `<g class="o ${c}">${s}</g><g class="f ${c}">${s}</g>`};
+function mu(M,defs,op,far){let s='';defs.forEach(([k,g,sd,t0,t1,kk])=>{const lv=M.p.includes(k)?1:M.s.includes(k)?2:0;if(!lv)return;
+ const d=g==='c'?circ(sd,t0):musP(g,sd,t0,t1,kk||.5);s+=`<path class="m${lv}" d="${d}" fill-opacity="${((lv===1?op:.42)*(far?.65:1)).toFixed(2)}"/>`});return s}
+const MUS={chest:'가슴',abs:'복근',obliques:'옆구리',lats:'광배근',traps:'등 상부',lowback:'허리',glutes:'엉덩이',quads:'허벅지 앞',hams:'허벅지 뒤',calves:'종아리',delts:'어깨',biceps:'이두',triceps:'삼두',forearm:'전완',hipflex:'고관절 굴곡근'};
+const MM=(p,s)=>({p:p.split(' '),s:s?s.split(' '):[]});
+const MUSMAP={
+'벽 푸시업':MM('chest','triceps delts'),'인클라인 푸시업':MM('chest','triceps delts'),'낮은 인클라인 푸시업':MM('chest','triceps delts'),'푸시업':MM('chest','triceps delts abs'),'다이아몬드 푸시업':MM('triceps chest','delts'),'아처 푸시업':MM('chest','triceps delts'),
+'무릎 굽힌 파이크 푸시업':MM('delts','triceps traps'),'파이크 푸시업':MM('delts','triceps traps'),'발 올린 파이크 푸시업':MM('delts','triceps traps'),'벽 핸드스탠드 홀드':MM('delts','triceps traps abs'),
+'벤치 딥스':MM('triceps','delts chest'),'서포트 홀드':MM('triceps delts','traps abs'),'네거티브 딥스':MM('chest triceps','delts'),'딥스':MM('chest triceps','delts'),
+'데드행':MM('forearm','lats delts'),'스캐풀러 풀업':MM('lats traps','forearm'),'네거티브 풀업':MM('lats biceps','forearm traps'),'친업':MM('biceps lats','forearm traps'),'풀업':MM('lats','biceps forearm traps'),'아처 풀업':MM('lats biceps','forearm traps'),
+'밴드 풀어파트':MM('delts traps',''),'밴드 로우':MM('lats traps','biceps'),'밴드 페이스풀':MM('delts traps','biceps'),'밴드 랫풀다운':MM('lats','biceps'),
+'슈퍼맨 홀드':MM('lowback','glutes traps'),'프론 Y-T-W 레이즈':MM('traps delts','lowback'),'리버스 스노우엔젤':MM('traps delts','lats'),'슈퍼맨 풀':MM('lats traps','lowback'),
+'박스 스쿼트':MM('quads glutes','hams'),'에어 스쿼트':MM('quads glutes','hams calves'),'일시정지 스쿼트':MM('quads glutes','hams'),'불가리안 스플릿 스쿼트':MM('quads glutes','hams'),'쉬림프 스쿼트 (벽 보조)':MM('quads glutes','calves'),'피스톨 박스 스쿼트':MM('quads glutes','hipflex abs'),
+'글루트 브릿지':MM('glutes','hams lowback'),'리버스 런지':MM('glutes quads','hams'),'싱글레그 글루트 브릿지':MM('glutes','hams'),'스텝업':MM('quads glutes','calves'),'점프 스쿼트':MM('quads glutes','calves'),'템포 스쿼트':MM('quads glutes','hams'),
+'데드버그':MM('abs','hipflex'),'플랭크':MM('abs','delts glutes'),'턱 할로우 홀드':MM('abs','hipflex'),'할로우 홀드':MM('abs','hipflex'),'할로우 락':MM('abs','hipflex'),'행잉 니레이즈':MM('abs hipflex','forearm'),
+'버드독':MM('lowback glutes','abs delts'),'사이드 플랭크':MM('obliques','delts glutes'),'라잉 레그 레이즈':MM('abs hipflex',''),'브이업':MM('abs','hipflex'),'의자 L-싯 홀드':MM('abs hipflex','triceps'),'행잉 레그레이즈':MM('abs hipflex','forearm'),
+'팔 돌리기':MM('delts',''),'고양이-소 자세':MM('lowback','abs'),'제자리 걷기 (무릎 높이)':MM('hipflex','calves'),'점핑잭':MM('calves delts','quads'),'힙 서클':MM('obliques lowback',''),'월드 그레이티스트 스트레치':MM('hipflex hams','traps'),
+'스텝잭':MM('delts calves','quads'),'슬로우 마운틴 클라이머':MM('abs hipflex','delts'),'마운틴 클라이머':MM('abs hipflex','delts'),'스쿼트 펄스':MM('quads glutes',''),'버피':MM('quads chest','delts abs'),
+'가슴 스트레치':MM('chest','delts'),'햄스트링 스트레치':MM('hams','calves'),'고관절 굴곡근 스트레치':MM('hipflex','quads'),'아이 자세':MM('lats lowback','')
+};
+const STRETCH=new Set(['가슴 스트레치','햄스트링 스트레치','고관절 굴곡근 스트레치','아이 자세','고양이-소 자세','월드 그레이티스트 스트레치']);
+function musLegend(n){const m=MUSMAP[n];if(!m)return '';const L=a=>a.map(k=>MUS[k]).join(', '),st=STRETCH.has(n);
+ return `<p class="mleg"><span><i class="d1"></i>${st?'늘어나는 부위':'주 자극'} <b>${L(m.p)}</b></span>${m.s.length?`<span><i class="d2"></i>${st?'함께':'보조'} ${L(m.s)}</span>`:''}</p>`}
+const opac=ms=>RM?.75:.5+.32*(.5+.5*Math.sin(ms/330));
+function armP(S,a,es,ua){const E=a.length===2?[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]:a[1],Hn=a[a.length-1];
+ const g0=seg(S,E,ua),side=dot(sub(Hn,E),g0.n),bs=Math.abs(side)>.5?Math.sign(side):(es===1?-1:1);
+ return {E,Hn,bs,gu:seg(S,E,ua,bs<0),gf:seg(E,Hn,PRO.fa)}}
+function legP(l,front){const [H0,K,E,T]=l,heel=ad(E,[(E[0]-T[0])*.35,(E[1]-T[1])*.35]);
+ return {K,E,gt:seg(H0,K,front?PRO.thf:PRO.th),gs:seg(K,E,front?PRO.shf:PRO.sh),gft:seg(heel,T,PRO.ft)}}
+function headSide(Hd,up,f){
+ const hair=[];for(let a=-30;a<=125;a+=15){const r=a*D2R,c=Math.cos(r),s=Math.sin(r);hair.push([Hd[0]+8.6*(c*up[0]-s*f[0]),Hd[1]+8.6*(c*up[1]-s*f[1])])}
+ hair.push([Hd[0]-f[0]*2+up[0]*1.5,Hd[1]-f[1]*2+up[1]*1.5]);
+ const nose=dP([[Hd[0]+f[0]*7.4+up[0]*1.6,Hd[1]+f[1]*7.4+up[1]*1.6],[Hd[0]+f[0]*10.2-up[0]*.6,Hd[1]+f[1]*10.2-up[1]*.6],[Hd[0]+f[0]*7.4-up[0]*2,Hd[1]+f[1]*7.4-up[1]*2]]);
+ const eye=[Hd[0]+f[0]*4.8+up[0]*1.6,Hd[1]+f[1]*4.8+up[1]*1.6],ear=[Hd[0]-f[0]*1,Hd[1]-f[1]*1];
+ return grp([circ(Hd,8),nose],'nk')+`<path class="hair" d="${dP(hair)}"/><path class="ear" d="${circ(ear,2.1)}"/><path class="eye" d="${circ(eye,.95)}"/>`}
+function buildSide(A,p,ms){
+ const M=MUSMAP[el_name]||{p:[],s:[]},op=opac(ms),P=p.h,S=ad(P,dv(p.T,34)),es=A.es||-1;
+ const a1=limb(S,p.H,p.ha,es,A.sa),a2=limb(S,p.H2,p.ha2,es,A.sa),l1=leg(P,p.F,1,1),l2=leg(P,p.F2,1,1);
+ const arm=(a,far)=>{const q=armP(S,a,es,PRO.ua);return grp([sp(q.gu),sp(q.gf),circ(q.E,3.6),circ(q.Hn,3.3),circ(S,6.3)],far?'fk':'nk')+mu(M,[['biceps',q.gu,q.bs,.2,.92],['triceps',q.gu,-q.bs,.1,.9],['forearm',q.gf,0,.05,.7,.85],['delts','c',S,5.4]],op,far)};
+ const legS=(l,far)=>{const q=legP(l);return grp([sp(q.gt),sp(q.gs),circ(q.K,4.4),circ(q.E,2.8)],far?'fk':'nk')+`<path class="shoe${far?' fs':''}" d="${sp(q.gft)}"/><path class="so${far?' fs':''}" d="${sp(q.gt,-.04,.42,1.12)}"/>`+mu(M,[['quads',q.gt,1,.1,.9],['hams',q.gt,-1,.15,.92],['calves',q.gs,-1,.05,.62],['hipflex',q.gt,1,0,.3],],op,far)};
+ const gto=Object.assign(seg(P,S,PRO.to),{cv:p.cv}),up=dv(p.T+p.N,1),f=dv(p.T+p.N-90,1),Hd=ad(S,dv(p.T+p.N,13)),gn=seg(S,ad(S,dv(p.T+p.N,8)),PRO.nk);
+ return arm(a2,1)+legS(l2,1)+grp([sp(gn),sp(gto,-.1,1.02)],'nk')+`<path class="so" d="${sp(gto,-.14,.2,1.07)}"/>`+
+  mu(M,[['chest',gto,-1,.58,.95],['abs',gto,-1,.08,.55],['lats',gto,1,.45,.9],['traps',gto,1,.8,1.02],['lowback',gto,1,.08,.45],['obliques',gto,0,.15,.55,.45],['glutes','c',at(gto,.04,1,.45),6.6],['hipflex',gto,-1,-.1,.12]],op)+
+  legS(l1,0)+headSide(Hd,up,f)+arm(a1,0);
+}
+function buildFront(A,p,ms){
+ const M=MUSMAP[el_name]||{p:[],s:[]},op=opac(ms),P=p.h,S=ad(P,dv(p.T,34)),q=dv(p.T+90,1);
+ const SL=ad(S,[q[0]*10,q[1]*10]),SR=ad(S,[-q[0]*10,-q[1]*10]),HL=ad(P,[q[0]*6,q[1]*6]),HR=ad(P,[-q[0]*6,-q[1]*6]);
+ const a1=limb(SL,p.H,p.ha,-1,A.sa),a2=limb(SR,p.H2,p.ha2,1,A.sa),l1=leg(HL,p.F,-1,-1),l2=leg(HR,p.F2,1,1);
+ const legS=l=>{const g=legP(l,1);return grp([sp(g.gt),sp(g.gs),circ(g.K,4.4),circ(g.E,2.8)],'nk')+`<path class="shoe" d="${sp(g.gft)}"/><path class="so" d="${sp(g.gt,-.04,.4,1.12)}"/>`+mu(M,[['quads',g.gt,0,.12,.9,.8],['hipflex',g.gt,0,0,.28,.8],['calves',g.gs,0,.08,.55,.8]],op)};
+ const arm=(a,R)=>{const g=armP(R,a,-1,PRO.uaf);return grp([sp(g.gu),sp(g.gf),circ(g.E,3.6),circ(g.Hn,3.3),circ(R,6.2)],'nk')+mu(M,[['biceps',g.gu,0,.15,.9,.7],['triceps',g.gu,0,.15,.9,.7],['forearm',g.gf,0,.05,.7,.8],['delts','c',R,5.4]],op)};
+ const gto=seg(P,S,PRO.tf),Hd=ad(S,dv(p.T,14)),up=dv(p.T,1),gn=seg(S,ad(S,dv(p.T,8)),PRO.nk);
+ const hair=[];for(let a=-95;a<=95;a+=19){const r=a*D2R;hair.push([Hd[0]+8.7*(Math.cos(r)*up[0]+Math.sin(r)*q[0]),Hd[1]+8.7*(Math.cos(r)*up[1]+Math.sin(r)*q[1])])}
+ const eyes=[-1,1].map(s=>circ([Hd[0]+q[0]*3*s-up[0]*0,Hd[1]+q[1]*3*s+.5],.95)).join('');
+ return legS(l1)+legS(l2)+grp([sp(gn),sp(gto,-.08,1)],'nk')+`<path class="so" d="${sp(gto,-.12,.2,1.05)}"/>`+
+  mu(M,[['chest',gto,0,.6,.88,.86],['abs',gto,0,.08,.56,.42],['obliques',gto,1,.15,.55],['obliques',gto,-1,.15,.55],['lats',gto,1,.5,.82],['lats',gto,-1,.5,.82],['traps',gto,0,.9,1.04,.55]],op)+
+  arm(a1,SL)+arm(a2,SR)+grp([circ(Hd,8),circ(ad(Hd,[q[0]*8,q[1]*8]),2),circ(ad(Hd,[-q[0]*8,-q[1]*8]),2)],'nk')+`<path class="hair" d="${dP(hair)}"/><path class="eye" d="${eyes}"/>`;
+}
+let el_name='';
+function drawFig(el,ms){
+ const A=el._a,r=el._r,p=poseAt(A,ms);el_name=el.dataset.anim;
+ r.fg.innerHTML=A.v==='f'?buildFront(A,p,ms):buildSide(A,p,ms);
+ const b=A.p.find(x=>x[0]==='band');
+ if(b){const P=p.h,S=ad(P,dv(p.T,34)),es=A.es||-1,f=A.v==='f',q=dv(p.T+90,1);
+  const a1=f?limb(ad(S,[q[0]*10,q[1]*10]),p.H,p.ha,-1,A.sa):limb(S,p.H,p.ha,es,A.sa),a2=f?limb(ad(S,[-q[0]*10,-q[1]*10]),p.H2,p.ha2,1,A.sa):limb(S,p.H2,p.ha2,es,A.sa),l1=leg(P,p.F,1,1);
+  const pt=v=>Array.isArray(v)?v:v==='H'?a1[a1.length-1]:v==='H2'?a2[a2.length-1]:l1[3];r.bd.setAttribute('points',pts([pt(b[1]),pt(b[2])]))}
+}
+function figSVG(name){
+ const A=ANIM[name];if(!A)return '';norm(A);
+ const pr=A.p.map(([t,a,b,c])=>t==='wall'?`<line x1="${a}" y1="-24" x2="${a}" y2="124" class="pw"/>`:t==='box'?`<rect x="${a}" y="${b}" width="${c-a}" height="${124-b}" rx="3" class="pb"/>`:t==='bar'?`<line x1="${b}" y1="${a}" x2="${b}" y2="124" class="pw"/><line x1="${c}" y1="${a}" x2="${c}" y2="124" class="pw"/>`:t==='band'&&Array.isArray(a)?`<circle cx="${a[0]}" cy="${a[1]}" r="3.5" class="pa"/>`:'').join('');
+ const bars=A.p.filter(x=>x[0]==='bar').map(([t,a,b,c])=>`<line x1="${b-4}" y1="${a}" x2="${c+4}" y2="${a}" class="pk"/>`).join('');
+ return `<svg class="figsvg" viewBox="0 -24 220 152" data-anim="${esc(name)}" role="img" aria-label="${esc(name)} 동작 시범"><line x1="-200" y1="124" x2="420" y2="124" class="fl"/>${pr}<g data-r="fg"></g>${bars}<polyline data-r="bd" class="bd"/></svg>`;
+}
+const FIGS=new Set();let RAF=0;
+function mountFigs(root){
+ root.querySelectorAll('svg[data-anim]').forEach(el=>{if(el._a)return;const A=ANIM[el.dataset.anim];if(!A)return;el._a=norm(A);el._r={};el.querySelectorAll('[data-r]').forEach(x=>el._r[x.dataset.r]=x);fit(el);el._t0=performance.now();FIGS.add(el);drawFig(el,0)});
+ if(!RAF&&FIGS.size)RAF=requestAnimationFrame(figLoop);
+}
+function fit(el){
+ const A=el._a;if(!A.vb){try{let x0=1e9,y0=1e9,x1=-1e9,ms=0;
+  A.k.forEach((f,i)=>{drawFig(el,ms+1);const b=el._r.fg.getBBox();x0=Math.min(x0,b.x);y0=Math.min(y0,b.y);x1=Math.max(x1,b.x+b.width);ms+=A.d[i]});
+  if(!(x1>x0))throw 0;
+  let w=Math.max(130,x1-x0+28),h=Math.max(80,128-y0+14),cx=(x0+x1)/2;if(w/h<1.45)w=h*1.45;
+  A.vb=[cx-w/2,128-h,w,h].map(v=>v.toFixed(1)).join(' ')}catch(e){A.vb='0 -24 220 152'}}
+ el.setAttribute('viewBox',A.vb);
+}
+function figLoop(now){RAF=0;FIGS.forEach(el=>{if(!el.isConnected){FIGS.delete(el);return}drawFig(el,now-el._t0)});if(FIGS.size)RAF=requestAnimationFrame(figLoop)}
+
+// ---------- views ----------
+let tab='today',openLad=null;
+function vToday(){
+ const now=new Date(),td=now.getDay(),W=weekInfo(),P=plan(nextType()),steps=buildSteps(P),m=est(steps);
+ const doneToday=S.hist.some(h=>h.d===dk()&&!h.partial),isDay=S.p.days.includes(td);
+ const m0=mon(now),doneDays=new Set(S.hist.filter(h=>!h.partial).map(h=>h.d));
+ let wk='',thisWeek=0;
+ for(let i=0;i<7;i++){const d=new Date(m0);d.setDate(d.getDate()+i);const k=dk(d),done=doneDays.has(k);if(done)thisWeek++;
+  wk+=`<div class="wd${S.p.days.includes(d.getDay())?' plan':''}${done?' done':''}${k===dk()?' today':''}">${DAYN[d.getDay()]}<b>${d.getDate()}</b></div>`}
+ const total=S.hist.reduce((a,h)=>a+(+h.min||0),0);
+ const title=doneToday?'오늘 운동 완료':isDay?'오늘의 운동':'오늘은 쉬는 날';
+ const btn=doneToday?`<button class="btn2" data-a="start">다음 세션 미리 하기</button>`:isDay?`<button class="btn" data-a="start">운동 시작 <span class="num">▶</span></button>`:`<p class="meta" style="margin-top:-4px">가벼운 걷기나 스트레칭으로 회복하세요.</p><button class="btn2" data-a="start">그래도 운동하기</button>`;
+ return `<div class="top"><div><div class="brand num">BODY·LOG</div><h1>${now.getMonth()+1}월 ${now.getDate()}일 ${DAYN[td]}요일</h1><p class="sub">블록 ${W.blk} · ${W.wk}주차 · ${esc(GOAL[S.p.goal])}</p></div>${W.dl?'<span class="badge">회복 주간</span>':''}</div>
+ <div class="week">${wk}</div>
+ <section class="hero"><h3>${title}</h3><div class="ttl num">${TNAME[P.type]}</div><p class="meta">약 ${m}분 · 동작 ${P.ex.length}개 · ${P.circuit?P.sets+'라운드 서킷':P.sets+'세트씩'} · 휴식 ${P.circuit?'20':P.rest}초</p>
+ <ul class="exl">${P.ex.map(e=>`<li><span><span class="lv">Lv.${e.l}</span>${esc(e.n)}</span><span>${P.sets} × ${fmt(e.t,e.u,e.each)}</span></li>`).join('')}</ul>${btn}</section>
+ <div class="stats"><div class="stat"><span class="num">${thisWeek}/${S.p.days.length}</span><small>이번 주</small></div><div class="stat"><span class="num">${streak()}주</span><small>연속 달성</small></div><div class="stat"><span class="num">${total}분</span><small>누적 운동</small></div></div>
+ <p class="tip"><b>코치 한마디</b>${TIPS[(now.getDate()+S.hist.length)%TIPS.length]}</p>`;
+}
+function vPlan(){
+ const p=S.p,W=weekInfo(),eq=[p.eq.bar&&'철봉',p.eq.dip&&'평행봉',p.eq.band&&'밴드'].filter(Boolean).join(', ')||'없음';
+ const days=ORDER.filter(d=>p.days.includes(d)).map(d=>DAYN[d]).join(' · ');
+ const bw=[1,2,3,4].map(i=>`<div class="bw${i===W.wk?' cur':''}${i===4?' dl':''}"><span class="num">${i}주</span>${i===4?'회복':i===1?'적응':'증량'}</div>`).join('');
+ const ses=t=>{const P=plan(t);return `<div class="card"><b>${TNAME[t]}</b>${t===nextType()?' <span class="badge">다음</span>':''}<ul class="exl" style="margin:8px 0 0">${P.ex.map(e=>`<li style="border-color:var(--line)"><span><span class="lv">Lv.${e.l}</span>${esc(e.n)}</span><span style="color:var(--mute)">${P.sets} × ${fmt(e.t,e.u,e.each)}</span></li>`).join('')}</ul></div>`};
+ return `<h1>내 프로그램</h1><p class="sub">조건이 바뀌면 언제든 다시 짤 수 있습니다.</p>
+ <div class="card" style="margin-top:16px"><dl class="kv"><dt>목표</dt><dd>${esc(GOAL[p.goal])}</dd><dt>운동 요일</dt><dd>${days} (주 ${p.days.length}회)</dd><dt>1회 시간</dt><dd>${p.min}분</dd><dt>장비</dt><dd>${eq}</dd><dt>관절 보호</dt><dd>${p.low?'켜짐 · 점프 동작 제외':'꺼짐'}</dd></dl></div>
+ <h2>4주 블록 · 지금 블록 ${W.blk}</h2><div class="blk">${bw}</div>
+ <p class="note">4주차는 세트 −1, 목표 80%로 쉬어 가는 주간입니다. 블록이 끝나면 체력 측정을 다시 해 보세요.</p>
+ <h2>세션 구성 · A와 B를 번갈아</h2>${ses('A')}${ses('B')}
+ <h2>진행 규칙</h2><div class="card"><ul class="rules"><li>모든 세트에서 목표를 채우면 다음 목표 +1회(시간 동작은 +5초). "쉬웠다"면 +2(고난도 동작은 +1).</li><li>목표보다 2회 이상 모자라거나 "힘들었다"면 목표를 한 칸 내립니다.</li><li>범위 최대치를 넘으면 다음 단계 동작으로 올라갑니다. 동작 탭에서 직접 바꿀 수도 있습니다.</li><li>${p.goal==='strength'?'근력 목표: 세트 사이 90초 휴식으로 매 세트 최대한 좋은 자세로.':p.goal==='fat'?'감량 목표: 동작을 쉬지 않고 돌리는 서킷에 마무리 인터벌을 더합니다.':'체형 목표: 60초 휴식, 마지막 2회가 힘든 강도를 유지합니다.'}</li></ul></div>
+ <div class="row2"><button class="btn2" data-a="ob" data-v="settings">조건 바꾸기</button><button class="btn2" data-a="ob" data-v="test">체력 다시 측정</button></div>`;
+}
+function vMoves(){
+ const used=[...new Set([...plan('A').keys,...plan('B').keys])];
+ return `<h1>동작 단계</h1><p class="sub">쉬운 동작에서 어려운 동작으로 이어지는 사다리입니다. 단계를 누르면 자세 설명이 나옵니다.</p><div style="margin-top:16px">`+used.map(k=>{const L=lad(k),v=lv(k),c=L.s[v.l-1];
+  return `<div class="lad"><h3>${esc(L.t)}</h3><div class="cur-t">지금 <b style="color:var(--ink)">${esc(c.n)}</b> · 목표 ${fmt(v.t,c.u,c.each)}</div>`+L.s.map((s,i)=>{const id=k+':'+(i+1),on=i+1===v.l;
+   return `<button class="st${on?' on':i+1<v.l?' past':''}" data-a="lad" data-v="${id}" aria-expanded="${openLad===id}"><i>${i+1}</i><span>${esc(s.n)}</span><small>${s.min}–${fmt(s.max,s.u,s.each)}</small></button>${openLad===id?`<div class="cue${on?'':' off'}">${figSVG(s.n)}${musLegend(s.n)}${esc(s.cue)}${on?'':`<br><button data-a="setlv" data-v="${id}">이 단계로 바꾸기</button>`}</div>`:''}`}).join('')+`</div>`}).join('')+`<div class="lad"><h3>준비 · 정리 · 인터벌 동작</h3><div class="cur-t">운동 앞뒤와 마무리 인터벌에 나오는 동작입니다.</div>`+EXTRA.map((n,i)=>{const id='x:'+i;return `<button class="st" data-a="lad" data-v="${id}" aria-expanded="${openLad===id}"><i>·</i><span>${esc(n)}</span></button>${openLad===id?`<div class="cue off">${figSVG(n)}${musLegend(n)}</div>`:''}`}).join('')+`</div></div>`;
+}
+const EXTRA=['팔 돌리기','고양이-소 자세','제자리 걷기 (무릎 높이)','점핑잭','힙 서클','월드 그레이티스트 스트레치','마운틴 클라이머','슬로우 마운틴 클라이머','버피','스텝잭','스쿼트 펄스','가슴 스트레치','햄스트링 스트레치','고관절 굴곡근 스트레치','아이 자세'];
+function vLog(){
+ const H=S.hist,total=H.reduce((a,h)=>a+(+h.min||0),0),m0=mon(new Date()),wm=[];
+ for(let i=7;i>=0;i--){const a=new Date(m0);a.setDate(a.getDate()-7*i);const b=new Date(a);b.setDate(b.getDate()+7);wm.push({a,v:H.filter(h=>h.ts>=a&&h.ts<b).reduce((s,h)=>s+(+h.min||0),0)})}
+ const mx=Math.max(30,...wm.map(w=>w.v));
+ const FB={easy:'쉬웠음',ok:'적당',hard:'힘들었음'};
+ return `<h1>기록</h1><div class="stats"><div class="stat"><span class="num">${fullDone()}회</span><small>완료 세션</small></div><div class="stat"><span class="num">${total}분</span><small>누적 시간</small></div><div class="stat"><span class="num">${streak()}주</span><small>연속 달성</small></div></div>
+ <h2>최근 8주 운동 시간</h2><div class="bars">${wm.map(w=>`<div class="bar${w.v?'':' z'}"><span>${w.v||''}</span><div style="height:${Math.round(w.v/mx*100)}%"></div></div>`).join('')}</div><div class="bl">${wm.map(w=>`<span>${w.a.getMonth()+1}/${w.a.getDate()}</span>`).join('')}</div>
+ <h2>세션 기록</h2>${H.length?`<ul class="hist">${H.slice().reverse().slice(0,40).map(h=>`<li><div class="h1"><b>${esc(h.d)} · ${esc(h.type)} 세션${h.partial?' (중단)':''}</b><span>${+h.min||0}분</span></div><small>${h.fb?esc(FB[h.fb]||'')+' · ':''}${(h.ex||[]).map(e=>esc(e.n)+' '+esc((e.logs||[]).join('/'))+(e.msg&&/레벨/.test(e.msg)?' ▲':'')).join(', ')}</small></li>`).join('')}</ul>`:`<p class="sub">첫 운동을 마치면 여기에 쌓입니다.</p>`}
+ <h2>백업</h2><div class="card"><p class="note" style="margin:0 0 10px">기록은 이 브라우저에만 저장됩니다. 가끔 복사해 메모장 등에 보관하세요.</p><button class="btn2" data-a="copy">데이터 복사</button><textarea id="imp" placeholder="복사해 둔 데이터를 붙여넣기" style="margin-top:10px"></textarea><div class="row2" style="margin-top:10px"><button class="btn2" data-a="imp">불러오기</button><button class="btn2" data-a="reset" style="color:var(--acc)">모두 초기화</button></div></div>`;
+}
+const TABS={today:vToday,plan:vPlan,moves:vMoves,log:vLog};
+function render(){
+ if(!S||!S.p){openOB('full');$('#main').innerHTML='';return}
+ $('#main').innerHTML=TABS[tab]();mountFigs($('#main'));
+ for(const k in TABS)$('#n-'+k).classList.toggle('on',k===tab);
+}
+
+// ---------- onboarding ----------
+let OB=null;
+function openOB(mode){
+ const p=S&&S.p;
+ OB={mode,i:0,d:p?{goal:p.goal,days:p.days.slice(),min:p.min,eq:{...p.eq},low:p.low,pu:5,sq:15,pl:30,pb:0}:{goal:'',days:[1,3,5],min:30,eq:{bar:false,dip:false,band:false},low:false,pu:5,sq:15,pl:30,pb:0}};
+ OB.steps=mode==='full'?['goal','days','min','eq','low','test']:mode==='settings'?['goal','days','min','eq','low']:['test'];
+ $('#ov').hidden=false;drawOB();
+}
+function stepper(id,label,hint,unit){return `<p class="lbl">${label}<small>${hint}</small></p><div class="stp"><button data-a="obn" data-v="${id}:-1" aria-label="줄이기">−</button><input id="ob-${id}" type="number" inputmode="numeric" min="0" value="${OB.d[id]}"><button data-a="obn" data-v="${id}:1" aria-label="늘리기">+</button><span>${unit}</span></div>`}
+function drawOB(){
+ const d=OB.d,s=OB.steps[OB.i];let h='';
+ if(s==='goal')h=`<h2 class="q">무엇을 원하세요?</h2><p class="qh">목표에 따라 반복 수, 휴식, 구성 방식이 달라집니다.</p>`+[['strength','근력 키우기','어려운 동작으로 빠르게 올라갑니다. 휴식 90초.'],['fat','체지방 감량','서킷 + 마무리 인터벌. 휴식이 짧습니다.'],['tone','탄탄한 체형','중간 반복과 60초 휴식으로 근지구력과 모양을.']].map(o=>`<button class="opt${d.goal===o[0]?' on':''}" data-a="obset" data-v="goal:${o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
+ if(s==='days')h=`<h2 class="q">어느 요일에 운동할까요?</h2><p class="qh">주 3회를 권합니다. 이틀 연속보다는 하루씩 걸러 잡으면 회복이 좋습니다.</p><div class="chips">${ORDER.map(i=>`<button class="chip${d.days.includes(i)?' on':''}" data-a="obday" data-v="${i}" aria-pressed="${d.days.includes(i)}">${DAYN[i]}</button>`).join('')}</div><p class="note">${d.days.length}일 선택 · 2~6일</p>`;
+ if(s==='min')h=`<h2 class="q">한 번에 얼마나?</h2><p class="qh">준비·정리운동 포함 시간입니다.</p>`+[[15,'15분','바쁜 날용. 동작 4개 × 2세트'],[30,'30분','기본. 동작 4개 × 3세트'],[45,'45분','충분히. 동작 5개 × 4세트']].map(o=>`<button class="opt${d.min===o[0]?' on':''}" data-a="obset" data-v="min:${o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
+ if(s==='eq')h=`<h2 class="q">쓸 수 있는 장비</h2><p class="qh">없어도 됩니다. 철봉이 있으면 등 운동이 훨씬 좋아집니다.</p>`+[['bar','철봉','문틀 철봉, 놀이터, 공원 운동기구'],['dip','평행봉 · 딥스대','공원 평행봉이나 치닝디핑'],['band','저항 밴드','철봉이 없을 때 당기기 대체']].map(o=>`<button class="opt${d.eq[o[0]]?' on':''}" data-a="obeq" data-v="${o[0]}" aria-pressed="${!!d.eq[o[0]]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
+ if(s==='low')h=`<h2 class="q">관절 보호 모드</h2><p class="qh">무릎·발목이 불편하거나 층간소음이 걱정되면 켜세요. 점프 동작을 다른 동작으로 바꿉니다.</p>`+[[true,'켜기','점프 대신 템포·스텝 동작'],[false,'끄기','점프 동작 포함']].map(o=>`<button class="opt${d.low===o[0]?' on':''}" data-a="obset" data-v="low:${o[0]}"><b>${o[1]}</b><small>${o[2]}</small></button>`).join('');
+ if(s==='test'){const bar=(OB.mode==='test'?S.p.eq:d.eq).bar;
+  h=`<h2 class="q">지금 체력 측정</h2><p class="qh">직접 해 보고 입력하면 시작 단계가 정해집니다. 대략이어도 첫 2주 안에 자동으로 맞춰집니다.</p>`+stepper('pu','푸시업 연속 최대','무릎 대지 않고 정자세로. 못 하면 0','회')+stepper('sq','스쿼트 연속 최대','허벅지가 바닥과 평행할 때까지','회')+stepper('pl','플랭크 버티기','팔꿈치 플랭크, 자세가 무너지기 전까지','초')+
+  (bar?`<p class="lbl">철봉 수준</p>`+['매달리기 20초도 어려움','매달릴 수 있지만 풀업 0개','풀업 1~4개','풀업 5~9개','풀업 10개 이상'].map((t,i)=>`<button class="opt${+d.pb===i?' on':''}" data-a="obset" data-v="pb:${i}"><b style="font-size:16px">${t}</b></button>`).join(''):'')}
+ const last=OB.i===OB.steps.length-1,can=s==='goal'?!!d.goal:s==='days'?d.days.length>=2&&d.days.length<=6:true;
+ const closeBtn=OB.mode==='full'?'':`<button class="x" data-a="obclose" aria-label="닫기">×</button>`;
+ $('#ov').innerHTML=`<div class="ovi"><div class="ph"><span class="sub">${OB.i+1} / ${OB.steps.length}</span>${closeBtn}</div><div class="prog"><div style="width:${(OB.i+1)/OB.steps.length*100}%"></div></div>${OB.mode==='full'&&OB.i===0?'<div class="brand num" style="font-size:20px">BODY·LOG</div><p class="sub" style="margin-bottom:8px">맨몸으로, 한 단계씩.</p>':''}${h}<div class="foot"><button class="btn" data-a="obnext" ${can?'':'disabled style="opacity:.4"'}>${last?(OB.mode==='full'?'내 프로그램 만들기':'저장'):'다음'}</button>${OB.i>0?'<button class="btn2" data-a="obback">이전</button>':''}</div></div>`;
+}
+function obFinish(){
+ const d=OB.d;
+ if(OB.mode==='full'){S={v:1,p:{goal:d.goal,days:d.days.slice().sort(),min:d.min,eq:d.eq,low:d.low},lv:{},si:0,hist:[],c:Date.now()};initLv(d)}
+ else if(OB.mode==='settings'){Object.assign(S.p,{goal:d.goal,days:d.days.slice().sort(),min:d.min,eq:d.eq,low:d.low})}
+ else initLv(d);
+ save();OB=null;$('#ov').hidden=true;$('#ov').innerHTML='';tab=S.hist.length?tab:'today';render();
+ toast(OB===null&&!S.hist.length?'프로그램이 준비됐습니다':'저장했습니다');
+}
+
+// ---------- player ----------
+let R=null,AC=null;
+function beep(f,d){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.18,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+let WL=null;
+async function lock(){try{WL=await navigator.wakeLock.request('screen')}catch(e){WL=null}}
+function startWorkout(){
+ beep(1,.01);const P=plan(nextType());
+ R={P,steps:buildSteps(P),i:0,logs:{},t0:Date.now(),left:0,val:0,run:false,iv:null,half:false};
+ $('#ov').hidden=false;lock();enter();
+}
+function enter(){
+ const x=R.steps[R.i];clearInterval(R.iv);R.run=false;R.half=false;R.lb=null;
+ if(x.kind==='rest'){R.left=x.sec;drawP();go();return}
+ if(x.u==='s'){R.left=x.t*(x.each?2:1);drawP();if(x.auto)go()}else{R.val=x.t;drawP()}
+}
+function go(){R.run=true;R.end=Date.now()+R.left*1000;clearInterval(R.iv);R.iv=setInterval(tick,200);updP()}
+function pause(){R.run=false;clearInterval(R.iv);updP()}
+function logV(k,v){if(!k)return;(R.logs[k]=R.logs[k]||[]).push(v)}
+function tick(){
+ const x=R.steps[R.i];R.left=Math.max(0,(R.end-Date.now())/1000);const sec=Math.ceil(R.left);
+ if(sec<=3&&sec>0&&R.lb!==sec){R.lb=sec;beep(660,.12)}
+ if(x.kind==='work'&&x.each&&!R.half&&R.left<=x.t){R.half=true;beep(880,.3);vib(200);drawP();return}
+ if(R.left<=0){clearInterval(R.iv);R.run=false;beep(990,.45);vib([150,80,150]);if(x.kind==='work')logV(x.k,x.t);next();return}
+ updP();
+}
+function next(){R.i++;if(R.i>=R.steps.length)finish();else enter()}
+function nextWork(i){for(let j=i+1;j<R.steps.length;j++)if(R.steps[j].kind==='work')return R.steps[j];return null}
+const C=2*Math.PI*52;
+function ringFrac(){const x=R.steps[R.i];if(x.kind==='rest')return R.left/x.sec;if(x.u==='s'){const T=x.t*(x.each?2:1);return R.left/T}return 1}
+function drawP(){
+ const x=R.steps[R.i],works=R.steps.filter(s=>s.kind==='work').length,done=R.steps.slice(0,R.i).filter(s=>s.kind==='work').length,nw=nextWork(R.i);
+ let body='';
+ if(x.kind==='rest'){
+  body=`<p class="pm" style="margin-top:8px">휴식</p><div class="ring rest"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="c"><span class="num" id="pnum">${Math.ceil(R.left)}</span><small>초</small></div></div>
+  ${nw?`<p class="pm">다음</p><p class="pn">${esc(nw.n)}</p><p class="pm">${nw.set?nw.set+'/'+nw.sets+'세트 · ':''}${fmt(nw.t,nw.u,nw.each)}</p><div class="demo s">${figSVG(nw.n)}${musLegend(nw.n)}</div>`:''}
+  <div class="foot"><div class="row2"><button class="btn2" data-a="p" data-v="add">+15초</button><button class="btn2" data-a="p" data-v="skip">휴식 건너뛰기</button></div></div>`;
+ }else{
+  const timed=x.u==='s';
+  const side=x.each?(timed?`<span class="side">${R.half?'반대쪽':'한쪽 먼저'}</span> · `:`<span class="side">좌우 각각</span> · `):'';
+  body=`<p class="pm" style="margin-top:8px">${esc(x.ph)}${x.set?' · '+x.set+'/'+x.sets+'세트':''}</p><p class="pn num">${esc(x.n)}</p><div class="demo">${figSVG(x.n)}${musLegend(x.n)}</div>
+  <div class="ring sm"><svg viewBox="0 0 120 120"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" id="fg" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="c"><span class="num" id="pnum">${timed?Math.ceil(R.left):R.val}</span><small>${side}${timed?'초':'회 목표 '+x.t}</small></div></div>
+  ${timed?'':`<div class="pc"><button data-a="p" data-v="m" aria-label="한 횟수 줄이기">−</button><span class="sub">실제 한 횟수</span><button data-a="p" data-v="pl" aria-label="한 횟수 늘리기">+</button></div>`}
+  <p class="pcue">${esc(x.cue)}</p>
+  <div class="foot">${timed?`<button class="btn" data-a="p" data-v="${R.run?'pause':'go'}" id="tbtn">${R.run?'일시정지':R.left<x.t*(x.each?2:1)?'계속':'시작'}</button>${x.k?'<button class="btn2" data-a="p" data-v="stop">여기까지 하고 기록</button>':'<button class="btn2" data-a="p" data-v="skip">건너뛰기</button>'}`:`<button class="btn" data-a="p" data-v="done">세트 완료</button>`}</div>`;
+ }
+ $('#ov').innerHTML=`<div class="ovi"><div class="ph"><button class="x" data-a="p" data-v="prev" aria-label="이전 동작">‹</button><span class="sub">${done+1} / ${works}</span><button class="x" data-a="p" data-v="quit" aria-label="운동 끝내기">×</button></div><div class="prog"><div style="width:${done/works*100}%"></div></div>${body}</div>`;
+ mountFigs($('#ov'));updP();
+}
+function updP(){
+ const x=R.steps[R.i],fg=$('#fg'),n=$('#pnum');if(!fg)return;
+ fg.setAttribute('stroke-dashoffset',String(C*(1-ringFrac())));
+ if(n)n.textContent=(x.kind==='rest'||x.u==='s')?Math.ceil(R.left):R.val;
+ const tb=$('#tbtn');if(tb&&x.kind==='work'){tb.dataset.v=R.run?'pause':'go';tb.textContent=R.run?'일시정지':R.left<x.t*(x.each?2:1)?'계속':'시작'}
+}
+const PA={
+ go:()=>{beep(1,.01);go()},pause,
+ add:()=>{if(R.run){R.end+=15000;tick()}else{R.left+=15;updP()}},
+ skip:()=>next(),
+ m:()=>{R.val=Math.max(0,R.val-1);updP()},pl:()=>{R.val++;updP()},
+ done:()=>{const x=R.steps[R.i];logV(x.k,R.val);vib(60);next()},
+ stop:()=>{const x=R.steps[R.i],T=x.t*(x.each?2:1);logV(x.k,Math.round((T-R.left)/(x.each?2:1)));pause();next()},
+ prev:()=>{for(let j=R.i-1;j>=0;j--)if(R.steps[j].kind==='work'){const x=R.steps[j];if(x.k&&R.logs[x.k]&&j<R.i)R.logs[x.k].pop();R.i=j;enter();return}},
+ quit:()=>{const was=R.run;pause();modal('운동을 끝낼까요?','지금까지 한 세트는 기록으로 남지만 단계 진행에는 반영되지 않습니다.',[['계속하기','btn',()=>{if(was)go()}],['기록하고 끝내기','btn2',()=>endPartial()],['기록 없이 나가기','btn2',()=>closeP()]])}
+};
+function closeP(){clearInterval(R&&R.iv);R=null;try{WL&&WL.release()}catch(e){}$('#ov').hidden=true;$('#ov').innerHTML='';render()}
+function endPartial(){
+ if(Object.keys(R.logs).length){S.hist.push({d:dk(),ts:Date.now(),type:R.P.type,min:Math.max(1,Math.round((Date.now()-R.t0)/60000)),fb:null,partial:true,ex:R.P.ex.filter(e=>R.logs[e.k]).map(e=>({k:e.k,n:e.n,logs:R.logs[e.k]}))});save()}
+ closeP();
+}
+function finish(){
+ clearInterval(R.iv);const min=Math.max(1,Math.round((Date.now()-R.t0)/60000)),sets=Object.values(R.logs).reduce((a,l)=>a+l.length,0);R.min=min;
+ $('#ov').innerHTML=`<div class="ovi"><p class="sub" style="margin-top:20px">${TNAME[R.P.type]}</p><h1 class="num" style="font-size:44px">완료</h1><div class="stats"><div class="stat"><span class="num">${min}분</span><small>운동 시간</small></div><div class="stat"><span class="num">${sets}</span><small>완료 세트</small></div><div class="stat"><span class="num">${fullDone()+1}</span><small>누적 세션</small></div></div>
+ <h2>오늘 강도는 어땠나요?</h2><p class="sub">답에 따라 다음 목표가 조정됩니다.</p><div class="fbs"><button data-a="fb" data-v="easy">쉬웠다<small>여유가 남음</small></button><button data-a="fb" data-v="ok">적당했다<small>마지막이 힘듦</small></button><button data-a="fb" data-v="hard">힘들었다<small>자세가 무너짐</small></button></div></div>`;
+ beep(523,.15);setTimeout(()=>beep(784,.3),160);
+}
+function prog(k,logs,fb,dl){
+ const L=lad(k),v=lv(k),c=L.s[v.l-1],inc=c.u==='s'?5:1;
+ if(!logs||!logs.length)return '기록 없음';
+ if(dl)return '회복 주간 · 유지';
+ const lo=Math.min(...logs),b=v.t;let d=0;
+ if(lo>=v.t)d=fb==='hard'?0:fb==='easy'&&c.max>10?2:1;else if(lo<=v.t-2*inc||fb==='hard')d=-1;
+ let t=v.t+d*inc;
+ if(t>c.max){if(v.l<L.s.length){v.l++;v.t=L.s[v.l-1].min;return '레벨 업 → '+L.s[v.l-1].n}v.t=c.max;return '최고 단계 · '+fmt(c.max,c.u)}
+ v.t=Math.max(c.min,t);
+ return v.t>b?'다음 목표 '+fmt(v.t,c.u)+' ↑':v.t<b?'다음 목표 '+fmt(v.t,c.u)+' ↓':'목표 유지 '+fmt(v.t,c.u);
+}
+function applyFb(fb){
+ const P=R.P,ex=P.ex.map(e=>{const logs=R.logs[e.k]||[];const msg=prog(e.k,logs,fb,P.dl);return {k:e.k,n:e.n,logs,msg}});
+ S.hist.push({d:dk(),ts:Date.now(),type:P.type,min:R.min,fb,dl:P.dl,ex});S.si++;save();
+ $('#ov').innerHTML=`<div class="ovi"><h1 style="margin-top:20px">다음 목표</h1><p class="sub">기록한 횟수와 강도 답을 반영했습니다.</p><ul class="res" style="margin-top:14px">${ex.map(e=>`<li class="${/레벨|↑/.test(e.msg)?'up':''}"><span>${esc(e.n)}<small style="display:block;color:var(--mute);font-size:13px">${esc(e.logs.join(' / '))}</small></span><span>${esc(e.msg)}</span></li>`).join('')}</ul><p class="note">다음 운동: ${TNAME[nextType()]}</p><div class="foot"><button class="btn" data-a="pclose">확인</button></div></div>`;
+}
+
+// ---------- modal / toast ----------
+let MF=[];
+function modal(t,p,btns){MF=btns.map(b=>b[2]);$('#mb').innerHTML=`<h3>${t}</h3><p>${p}</p>`+btns.map((b,i)=>`<button class="${b[1]}" data-a="mf" data-v="${i}">${b[0]}</button>`).join('');$('#modal').classList.add('on')}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)}
+
+// ---------- actions ----------
+const ACT={
+ tab:v=>{tab=v;render();try{scrollTo(0,0)}catch(e){}},
+ start:()=>startWorkout(),
+ p:v=>PA[v]&&PA[v](),
+ fb:v=>applyFb(v),
+ pclose:()=>closeP(),
+ mf:v=>{$('#modal').classList.remove('on');const f=MF[+v];MF=[];f&&f()},
+ ob:v=>openOB(v),
+ obclose:()=>{OB=null;$('#ov').hidden=true;$('#ov').innerHTML=''},
+ obset:v=>{const [k,val]=v.split(':');OB.d[k]=k==='min'||k==='pb'?+val:k==='low'?val==='true':val;drawOB()},
+ obday:v=>{const i=+v,a=OB.d.days;const j=a.indexOf(i);if(j>=0)a.splice(j,1);else if(a.length<6)a.push(i);drawOB()},
+ obeq:v=>{OB.d.eq[v]=!OB.d.eq[v];drawOB()},
+ obn:v=>{const [k,dd]=v.split(':');OB.d[k]=Math.max(0,(+OB.d[k]||0)+ +dd);const el=$('#ob-'+k);if(el)el.value=OB.d[k]},
+ obnext:()=>{if(OB.i<OB.steps.length-1){OB.i++;drawOB();$('#ov').scrollTop=0}else obFinish()},
+ obback:()=>{OB.i--;drawOB()},
+ lad:v=>{openLad=openLad===v?null:v;render()},
+ setlv:v=>{const [k,l]=v.split(':');S.lv[k]={l:+l,t:lad(k).s[+l-1].min};save();openLad=null;render();toast('단계를 바꿨습니다')},
+ copy:async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S));toast('복사했습니다')}catch(e){$('#imp').value=JSON.stringify(S);$('#imp').select();toast('아래 칸의 내용을 직접 복사하세요')}},
+ imp:()=>{try{const o=JSON.parse($('#imp').value);if(!o||!o.p||!Array.isArray(o.p.days)||!o.lv||!Array.isArray(o.hist))throw 0;o.si=+o.si||0;S=o;save();render();toast('불러왔습니다')}catch(e){toast('데이터 형식이 맞지 않습니다')}},
+ reset:()=>modal('모두 초기화할까요?','프로그램과 기록이 모두 지워집니다. 되돌릴 수 없습니다.',[['취소','btn2',null],['초기화','btn',()=>{S=null;try{localStorage.removeItem(KEY)}catch(e){}render()}]])
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=ACT[b.dataset.a];if(f)f(b.dataset.v,b)});
+document.addEventListener('input',e=>{if(OB&&e.target.id&&e.target.id.startsWith('ob-')){OB.d[e.target.id.slice(3)]=Math.max(0,+e.target.value||0)}});
+document.addEventListener('visibilitychange',()=>{if(R&&document.visibilityState==='visible'){lock();if(R.run)tick()}});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){$('#modal').classList.remove('on')}});
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
+</body></html>
